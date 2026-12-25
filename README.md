@@ -34,6 +34,8 @@ Welcome to **Mini_Insta**, a sleek and powerful mini social media platform built
 
 4. **Open your browser** and navigate to `http://localhost:8080`.
 
+For local configuration, copy `.env.example` to `.env` and adjust the values if needed. Keep `.env` local; deploy secrets belong in GitHub Actions secrets, not in this file.
+
 ## 📖 Usage
 
 - **Login**: Enter a username on the homepage to log in or create a new account.
@@ -57,6 +59,22 @@ Welcome to **Mini_Insta**, a sleek and powerful mini social media platform built
 - **Data Persistence**: User data stored in JSON for simplicity and quick setup.
 - **Extensible**: Easily add new features like posts, comments, or likes.
 - **Secure Uploads**: Multer handles file uploads securely with timestamped filenames.
+
+## Automated testing and deployment
+
+GitHub Actions runs `npm test` on every push and pull request. Pushes to `main` deploy to Render after the tests pass.
+
+To enable deployment:
+
+1. Create a Render **Web Service** for this repository. Use `npm ci` as the build command and `npm start` as the start command.
+2. Add a Render persistent disk mounted at `/opt/render/project/src/storage`.
+3. Set these environment variables for the Render service:
+   - `DATA_FILE=/opt/render/project/src/storage/data.json`
+   - `UPLOAD_DIR=/opt/render/project/src/storage/uploads`
+4. In Render, turn off automatic deploys so the GitHub Actions workflow is the only deploy trigger.
+5. Create a Render deploy hook and save its URL in the GitHub repository under **Settings → Secrets and variables → Actions** as `RENDER_DEPLOY_HOOK_URL`.
+
+The persistent disk keeps user data and uploaded profile pictures across deployments. Pull requests run tests but do not deploy.
 
 ## 🤝 Contributing
 
